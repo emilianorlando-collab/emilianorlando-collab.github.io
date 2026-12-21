@@ -34,14 +34,14 @@ Sitio web personal y portafolio interactivo de **Emiliano José Francisco Orland
 
 ```text
 .
-├── index.html          # Estructura semántica HTML5, Tailwind CSS (CDN) y secciones
+├── index.html           # Estructura semántica HTML5, Tailwind CSS (CDN), i18n y secciones
 ├── css/
-│   └── styles.css      # Tokens claro/oscuro (light-dark), glassmorphism, modal y accesibilidad
+│   └── styles.css       # Tokens claro/oscuro (light-dark), glassmorphism, modal y accesibilidad
 ├── js/
-│   ├── data.js         # Datos centralizados de proyectos, gráficos SVG y contacto
-│   ├── constellation.js# Motor Canvas HTML5 de constelación neuronal a 60fps
-│   └── app.js          # Tema claro/oscuro, filtros, modal <dialog>, scroll y contacto
-├── .nojekyll           # Despliegue estático directo en GitHub Pages
+│   ├── data.js          # Diccionario bilingüe ES/EN, proyectos, gráficos SVG y contacto
+│   ├── constellation.js # Motor Canvas HTML5 de constelación neuronal a 60fps (claro/oscuro)
+│   └── app.js           # Selector ES/EN, tema claro/oscuro, filtros, modal <dialog> y contacto
+├── .nojekyll            # Despliegue estático directo en GitHub Pages
 └── LICENSE
 ```
 
@@ -55,7 +55,7 @@ Al no requerir paso de build, puedes abrir `index.html` directamente en el naveg
 python3 -m http.server 8000
 ```
 
-Para actualizar los enlaces directos a repositorios individuales o datos de contacto, edita `js/data.js`.
+Para actualizar los enlaces directos a repositorios individuales, textos en español/inglés (`I18N`) o datos de contacto (`CONTACT_CONFIG`), edita `js/data.js`. Al publicar cambios en GitHub Pages, actualiza el parámetro `?v=...` en `index.html` para invalidar la caché del navegador de inmediato.
 
 ---
 
