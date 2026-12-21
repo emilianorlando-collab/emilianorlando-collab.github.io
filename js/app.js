@@ -1,8 +1,8 @@
 /**
  * Lógica interactiva principal del portafolio de Emiliano José Francisco Orlando.
- * Módulos: navegación sticky + menú móvil, filtros de proyectos, modal nativo <dialog>
- * con fallbacks cross-browser, animaciones de entrada (Intersection Observer),
- * botón "Volver arriba" y acciones de contacto.
+ * Módulos: tema claro/oscuro sincronizado con color-scheme, navegación sticky + menú móvil,
+ * filtros de proyectos, modal nativo <dialog> con fallbacks cross-browser, animaciones
+ * de entrada (Intersection Observer), botón "Volver arriba" y acciones de contacto.
  */
 
 (() => {
@@ -12,6 +12,7 @@
 
   const elements = {
     navbar: document.getElementById('navbar'),
+    themeToggle: document.getElementById('theme-toggle'),
     mobileToggle: document.getElementById('mobile-menu-toggle'),
     mobileMenu: document.getElementById('mobile-menu'),
     navLinks: Array.from(document.querySelectorAll('[data-nav-link]')),
@@ -86,6 +87,79 @@
   }
 
   /* ========================================================================
+     Selector de Tema Claro / Oscuro (sincronizado con <meta name="color-scheme">)
+     ======================================================================== */
+
+  function initThemeToggle() {
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    const darkSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function readStoredScheme() {
+      try {
+        const value = window.localStorage.getItem('color-scheme');
+        return value === 'light' || value === 'dark' ? value : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function getResolvedScheme() {
+      const content = colorSchemeMeta?.content;
+      if (content === 'light' || content === 'dark') return content;
+      return darkSchemeQuery.matches ? 'dark' : 'light';
+    }
+
+    function syncThemeChrome() {
+      const resolved = getResolvedScheme();
+      if (themeColorMeta) {
+        themeColorMeta.content = resolved === 'dark' ? '#0B0F19' : '#F4F7FB';
+      }
+      window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: resolved } }));
+    }
+
+    function applyScheme(value) {
+      if (colorSchemeMeta) {
+        colorSchemeMeta.content = value || 'light dark';
+      }
+      syncThemeChrome();
+    }
+
+    elements.themeToggle?.addEventListener('click', () => {
+      const current = getResolvedScheme();
+      const target = current === 'dark' ? 'light' : 'dark';
+      const system = darkSchemeQuery.matches ? 'dark' : 'light';
+
+      // Si coincide con la preferencia actual del SO, eliminamos el override para volver a seguir al sistema
+      const nextStored = target === system ? null : target;
+
+      try {
+        if (nextStored) {
+          window.localStorage.setItem('color-scheme', nextStored);
+        } else {
+          window.localStorage.removeItem('color-scheme');
+        }
+      } catch {
+        // Incluso si el almacenamiento está bloqueado, aplicamos el cambio en la sesión actual
+      }
+
+      applyScheme(nextStored ?? 'light dark');
+      announce(target === 'dark' ? 'Modo oscuro activado.' : 'Modo claro activado.');
+    });
+
+    // Sincronizar si el usuario cambia el tema desde otra pestaña
+    window.addEventListener('storage', (event) => {
+      if (event.key !== 'color-scheme' && event.key !== null) return;
+      applyScheme(readStoredScheme() ?? 'light dark');
+    });
+
+    // Actualizar barra del navegador y canvas si cambia el tema del sistema (sin borrar un override guardado)
+    darkSchemeQuery.addEventListener('change', syncThemeChrome);
+
+    syncThemeChrome();
+  }
+
+  /* ========================================================================
      Detección confiable de salida top-layer para <dialog> (Firefox/Safari)
      ======================================================================== */
 
@@ -144,9 +218,9 @@
     const isViolet = project.accent === 'violet';
     elements.modalVisual.innerHTML = getVisual(project.visualType, 'modal');
     elements.modalBadge.textContent = project.badge;
-    elements.modalBadge.className = isViolet
-      ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono-tech font-medium bg-indigo-400/15 text-indigo-300 border border-indigo-400/30'
-      : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono-tech font-medium bg-sky-400/15 text-sky-300 border border-sky-400/30';
+    elements.modalBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono-tech font-medium ${
+      isViolet ? 'badge-violet' : 'badge-cyan'
+    }`;
 
     elements.modalTitle.textContent = project.title;
     elements.modalSubtitle.textContent = project.subtitle;
@@ -155,8 +229,10 @@
     elements.modalMetrics.innerHTML = project.metrics
       .map(
         (metric) => `
-        <li class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700/80 text-xs font-mono-tech text-slate-200">
-          <span class="w-1.5 h-1.5 rounded-full ${isViolet ? 'bg-indigo-400' : 'bg-sky-400'}" aria-hidden="true"></span>
+        <li class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech text-heading">
+          <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(${
+            isViolet ? '--accent-violet' : '--accent-cyan'
+          })" aria-hidden="true"></span>
           ${escapeHtml(metric)}
         </li>`
       )
@@ -165,8 +241,10 @@
     elements.modalHighlights.innerHTML = project.highlights
       .map(
         (point) => `
-        <li class="flex items-start gap-2.5 text-sm text-slate-300 leading-relaxed">
-          <i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 shrink-0 ${isViolet ? 'text-indigo-400' : 'text-sky-400'}" aria-hidden="true"></i>
+        <li class="flex items-start gap-2.5 text-sm text-body leading-relaxed">
+          <i data-lucide="check-circle-2" class="w-4 h-4 mt-0.5 shrink-0 ${
+            isViolet ? 'text-violet-token' : 'text-cyan-token'
+          }" aria-hidden="true"></i>
           <span>${escapeHtml(point)}</span>
         </li>`
       )
@@ -175,7 +253,7 @@
     elements.modalStack.innerHTML = project.stack
       .map(
         (tech) => `
-        <li class="px-3 py-1 rounded-md text-xs font-mono-tech bg-slate-800/90 text-sky-200 border border-slate-700/90">
+        <li class="px-3 py-1 rounded-md text-xs font-mono-tech surface-chip text-cyan-token">
           ${escapeHtml(tech)}
         </li>`
       )
@@ -204,7 +282,6 @@
       closeProjectModal();
     });
 
-    // Enrutar Esc / light-dismiss nativo para animar salida en navegadores sin overlay+display
     dialog.addEventListener('cancel', (event) => {
       if (!supportsTopLayerExit()) {
         event.preventDefault();
@@ -212,13 +289,11 @@
       }
     });
 
-    // Resetear returnValue para evitar fugas de estado entre aperturas
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
       dialog.removeAttribute('data-closing');
     });
 
-    // Fallback de light-dismiss para navegadores sin closedby="any" (ej. Safari)
     if (!('closedBy' in HTMLDialogElement.prototype)) {
       const isOutside = (e) => {
         const rect = dialog.getBoundingClientRect();
@@ -267,7 +342,7 @@
         >
           <span>${escapeHtml(cat.label)}</span>
           <span class="font-mono-tech text-xs px-1.5 py-0.5 rounded-full ${
-            isActive ? 'bg-sky-400/20 text-sky-300' : 'bg-slate-800 text-slate-400'
+            isActive ? 'badge-cyan' : 'surface-chip text-muted-token'
           }">${count}</span>
         </button>
       `;
@@ -282,14 +357,12 @@
       .map((project, index) => {
         const isViolet = project.accent === 'violet';
         const cardAccentClass = isViolet ? 'glass-card-violet' : '';
-        const badgeClasses = isViolet
-          ? 'bg-indigo-400/15 text-indigo-300 border-indigo-400/30'
-          : 'bg-sky-400/15 text-sky-300 border-sky-400/30';
+        const badgeClass = isViolet ? 'badge-violet' : 'badge-cyan';
 
         const stackHtml = project.stack
           .map(
             (tech) => `
-            <li class="px-2.5 py-1 rounded-md text-xs font-mono-tech bg-slate-900/90 text-slate-300 border border-slate-700/80">
+            <li class="px-2.5 py-1 rounded-md text-xs font-mono-tech surface-chip">
               ${escapeHtml(tech)}
             </li>`
           )
@@ -302,9 +375,9 @@
           >
             <div>
               <!-- Encabezado visual técnico SVG -->
-              <div class="relative h-28 border-b border-slate-800/80 overflow-hidden bg-slate-950/70">
+              <div class="relative h-28 surface-visual overflow-hidden">
                 ${getVisual(project.visualType, 'card')}
-                <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-medium border backdrop-blur-md ${badgeClasses}">
+                <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-medium backdrop-blur-md ${badgeClass}">
                   ${escapeHtml(project.badge)}
                 </span>
               </div>
@@ -312,15 +385,15 @@
               <!-- Cuerpo conciso de alto impacto -->
               <div class="p-6">
                 <div class="mb-2">
-                  <h3 class="font-display text-xl font-bold text-slate-50 group-hover:text-sky-300 transition-colors">
+                  <h3 class="font-display text-xl font-bold text-heading group-hover:text-[var(--accent-cyan-text)] transition-colors">
                     ${escapeHtml(project.title)}
                   </h3>
-                  <p class="font-mono-tech text-xs text-slate-400 mt-0.5">
+                  <p class="font-mono-tech text-xs text-muted-token mt-0.5">
                     ${escapeHtml(project.subtitle)}
                   </p>
                 </div>
 
-                <p class="text-sm text-slate-300 leading-relaxed mt-3">
+                <p class="text-sm text-body leading-relaxed mt-3">
                   ${escapeHtml(project.summary)}
                 </p>
 
@@ -331,12 +404,12 @@
             </div>
 
             <!-- Acciones claras sin enlaces duplicados -->
-            <div class="px-6 pb-6 pt-2 flex items-center justify-between gap-3 border-t border-slate-800/60 mt-auto">
+            <div class="px-6 pb-6 pt-3 flex items-center justify-between gap-3 border-t border-token mt-auto">
               <button
                 type="button"
                 data-open-project="${escapeHtml(project.id)}"
                 aria-label="Ver detalles de ${escapeHtml(project.title)}"
-                class="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-400 hover:text-sky-300 transition-colors cursor-pointer py-1"
+                class="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-token hover:opacity-80 transition-opacity cursor-pointer py-1"
               >
                 <span>Ver detalles</span>
                 <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"></i>
@@ -346,7 +419,7 @@
                 href="${escapeHtml(project.repoUrl)}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono-tech text-slate-300 hover:text-white bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-400/40 transition-colors"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono-tech surface-chip-interactive"
               >
                 <i data-lucide="github" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span>GitHub</span>
@@ -437,7 +510,6 @@
     window.addEventListener('scroll', updateScrollUI, { passive: true });
     updateScrollUI();
 
-    // Botón flotante Volver arriba
     elements.backToTopBtn?.addEventListener('click', () => {
       const smooth = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
       window.scrollTo({
@@ -446,7 +518,6 @@
       });
     });
 
-    // Menú móvil accesible
     const setMobileMenuOpen = (isOpen) => {
       if (!elements.mobileMenu || !elements.mobileToggle) return;
       elements.mobileMenu.classList.toggle('hidden', !isOpen);
@@ -482,7 +553,6 @@
       }
     });
 
-    // Resaltado de sección activa en la barra de navegación
     const sections = Array.from(document.querySelectorAll('main section[id]'));
     if ('IntersectionObserver' in window && sections.length > 0) {
       const sectionObserver = new IntersectionObserver(
@@ -536,7 +606,6 @@
       elements.emailDisplay.textContent = CONTACT_CONFIG.email;
     }
 
-    // Copiar Email
     elements.copyEmailBtn?.addEventListener('click', async () => {
       try {
         await copyText(CONTACT_CONFIG.email);
@@ -553,7 +622,6 @@
       }
     });
 
-    // Slot listo para LinkedIn (sin enlaces muertos #)
     if (elements.linkedinSlot) {
       if (CONTACT_CONFIG.linkedinUrl) {
         elements.linkedinSlot.innerHTML = `
@@ -561,9 +629,9 @@
             href="${escapeHtml(CONTACT_CONFIG.linkedinUrl)}"
             target="_blank"
             rel="noopener noreferrer"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-slate-100 border border-slate-700/80 hover:border-indigo-400/50 transition-colors font-medium text-sm"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl surface-chip-interactive font-medium text-sm"
           >
-            <i data-lucide="linkedin" class="w-4 h-4 text-indigo-400" aria-hidden="true"></i>
+            <i data-lucide="linkedin" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
             <span>LinkedIn</span>
           </a>`;
       } else {
@@ -571,11 +639,11 @@
           <button
             type="button"
             id="linkedin-placeholder-btn"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl bg-slate-900/70 hover:bg-slate-800/90 text-slate-200 border border-dashed border-indigo-400/40 hover:border-indigo-400/70 transition-colors font-medium text-sm cursor-pointer"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl surface-chip-interactive border-dashed font-medium text-sm cursor-pointer"
           >
-            <i data-lucide="linkedin" class="w-4 h-4 text-indigo-400" aria-hidden="true"></i>
+            <i data-lucide="linkedin" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
             <span>LinkedIn</span>
-            <span class="font-mono-tech text-[11px] px-1.5 py-0.5 rounded bg-indigo-400/15 text-indigo-300">Listo</span>
+            <span class="font-mono-tech text-[11px] px-1.5 py-0.5 rounded badge-violet">Listo</span>
           </button>`;
 
         document.getElementById('linkedin-placeholder-btn')?.addEventListener('click', () => {
@@ -585,7 +653,6 @@
       refreshIcons();
     }
 
-    // Formulario de contacto visual con apertura de borrador de correo
     elements.contactForm?.addEventListener('submit', (event) => {
       event.preventDefault();
       const formData = new FormData(elements.contactForm);
@@ -596,7 +663,7 @@
       if (!name || !senderEmail || !message) {
         if (elements.formStatus) {
           elements.formStatus.className =
-            'mt-3 flex items-center gap-2 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3.5 py-2.5';
+            'mt-3 flex items-center gap-2 text-sm text-rose-500 bg-rose-500/10 border border-rose-500/35 rounded-xl px-3.5 py-2.5';
           elements.formStatus.innerHTML = `
             <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
             <span>Completa tu nombre, email y mensaje antes de enviar.</span>`;
@@ -613,7 +680,7 @@
 
       if (elements.formStatus) {
         elements.formStatus.className =
-          'mt-3 flex items-center gap-2 text-sm text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl px-3.5 py-2.5';
+          'mt-3 flex items-center gap-2 text-sm badge-emerald rounded-xl px-3.5 py-2.5';
         elements.formStatus.innerHTML = `
           <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Mensaje preparado. Se abrirá tu cliente de correo o puedes copiar el email directo.</span>`;
@@ -632,6 +699,7 @@
 
   function bootstrap() {
     refreshIcons();
+    initThemeToggle();
     if (window.NeuralConstellation && elements.heroCanvas) {
       window.NeuralConstellation.init(elements.heroCanvas, elements.motionToggle);
     }
