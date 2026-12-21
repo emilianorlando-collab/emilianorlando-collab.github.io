@@ -633,6 +633,7 @@
           >
             <i data-lucide="linkedin" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
             <span>LinkedIn</span>
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-muted-token" aria-hidden="true"></i>
           </a>`;
       } else {
         elements.linkedinSlot.innerHTML = `

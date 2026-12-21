@@ -11,8 +11,8 @@ window.PortfolioData = (() => {
     githubUrl: GITHUB_PROFILE,
     // Email de contacto:
     email: 'emilianorlando@gmail.com',
-    // Pega aquí tu URL de LinkedIn cuando quieras habilitar el enlace directo (ej. 'https://www.linkedin.com/in/tu-usuario'):
-    linkedinUrl: '',
+    // Perfil oficial de LinkedIn:
+    linkedinUrl: 'https://www.linkedin.com/in/emiliano-orlando-13405758/',
   };
 
   const CATEGORIES = [
