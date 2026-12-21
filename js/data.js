@@ -359,7 +359,7 @@ window.PortfolioData = (() => {
       accent: 'cyan',
       categories: ['computer-vision'],
       stack: ['Python', 'OpenCV', 'Roboflow'],
-      repoUrl: GITHUB_PROFILE,
+      repoUrl: 'https://github.com/emilianorlando-collab/cow-tracker-mvp',
       visualType: 'drone-grid',
       i18n: {
         es: {
@@ -394,7 +394,7 @@ window.PortfolioData = (() => {
       accent: 'violet',
       categories: ['automatizacion', 'ia-agentes'],
       stack: ['n8n', 'JavaScript', 'Gemini API', 'Gmail API', 'Docker'],
-      repoUrl: GITHUB_PROFILE,
+      repoUrl: 'https://github.com/emilianorlando-collab/AutoNews',
       visualType: 'pipeline',
       i18n: {
         es: {
@@ -429,7 +429,7 @@ window.PortfolioData = (() => {
       accent: 'violet',
       categories: ['ia-agentes'],
       stack: ['Python', 'Google GenAI', 'Multi-Agent Systems'],
-      repoUrl: GITHUB_PROFILE,
+      repoUrl: 'https://github.com/emilianorlando-collab/dorabella_ai_decoder',
       visualType: 'multi-agent',
       i18n: {
         es: {
