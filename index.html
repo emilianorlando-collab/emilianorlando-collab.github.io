@@ -10,6 +10,10 @@
       if (savedScheme === 'light' || savedScheme === 'dark') {
         document.querySelector('meta[name="color-scheme"]').content = savedScheme;
       }
+      const savedLang = localStorage.getItem('portfolio-lang');
+      if (savedLang === 'en' || savedLang === 'es') {
+        document.documentElement.lang = savedLang;
+      }
     } catch {}
   </script>
   <title>Emiliano José Francisco Orlando | Data Scientist &amp; AI Specialist</title>
@@ -60,24 +64,31 @@
   <script src="https://unpkg.com/lucide@latest" defer></script>
 
   <!-- Estilos personalizados (con versión para evitar caché obsoleta en GitHub Pages) -->
-  <link rel="stylesheet" href="css/styles.css?v=20261221-2">
+  <link rel="stylesheet" href="css/styles.css?v=20261221-3">
 
   <!-- Scripts modulares (compatibles con HTTP y apertura local file://) -->
-  <script src="js/data.js?v=20261221-2" defer></script>
-  <script src="js/constellation.js?v=20261221-2" defer></script>
-  <script src="js/app.js?v=20261221-2" defer></script>
+  <script src="js/data.js?v=20261221-3" defer></script>
+  <script src="js/constellation.js?v=20261221-3" defer></script>
+  <script src="js/app.js?v=20261221-3" defer></script>
 </head>
 <body class="antialiased">
 
   <!-- Enlace para saltar navegación (WCAG 2.4.1) -->
-  <a href="#hero-title" class="skip-link visually-hidden">Saltar al contenido principal</a>
+  <a href="#hero-title" class="skip-link visually-hidden" data-i18n="nav.skipLink">
+    Saltar al contenido principal
+  </a>
 
   <!-- ======================================================================
-       BARRA DE NAVEGACIÓN FIJA (STICKY) CON GLASSMORPHISM Y SELECTOR DE TEMA
+       BARRA DE NAVEGACIÓN FIJA (STICKY) CON SELECTOR DE IDIOMA Y TEMA
        ====================================================================== -->
   <header id="navbar" class="glass-nav sticky top-0 z-40">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-      <a href="#inicio" class="inline-flex items-center gap-2.5 group" aria-label="Inicio — Emiliano Orlando">
+      <a
+        href="#inicio"
+        class="inline-flex items-center gap-2.5 group"
+        aria-label="Inicio — Emiliano Orlando"
+        data-i18n-aria="nav.homeAria"
+      >
         <span class="w-9 h-9 rounded-xl icon-box-cyan flex items-center justify-center font-mono-tech text-sm font-bold transition-colors">
           EO
         </span>
@@ -87,16 +98,26 @@
       </a>
 
       <!-- Navegación Desktop -->
-      <nav aria-label="Principal" class="hidden md:flex items-center gap-7 text-sm font-medium">
-        <a href="#sobre-mi" data-nav-link class="nav-link">Sobre mí</a>
-        <a href="#proyectos" data-nav-link class="nav-link">Proyectos</a>
-        <a href="#trayectoria" data-nav-link class="nav-link">Trayectoria</a>
-        <a href="#stack" data-nav-link class="nav-link">Stack</a>
-        <a href="#contacto" data-nav-link class="nav-link">Contacto</a>
+      <nav aria-label="Principal" data-i18n-aria="nav.primaryAria" class="hidden md:flex items-center gap-7 text-sm font-medium">
+        <a href="#sobre-mi" data-nav-link class="nav-link" data-i18n="nav.about">Sobre mí</a>
+        <a href="#proyectos" data-nav-link class="nav-link" data-i18n="nav.projects">Proyectos</a>
+        <a href="#trayectoria" data-nav-link class="nav-link" data-i18n="nav.trajectory">Trayectoria</a>
+        <a href="#stack" data-nav-link class="nav-link" data-i18n="nav.stack">Stack</a>
+        <a href="#contacto" data-nav-link class="nav-link" data-i18n="nav.contact">Contacto</a>
       </nav>
 
-      <!-- Selector Claro/Oscuro + GitHub + Botón Menú Móvil -->
+      <!-- Selector ES/EN + Claro/Oscuro + GitHub + Botón Menú Móvil -->
       <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="lang-toggle"
+          aria-label="Switch language to English"
+          class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-mono-tech font-semibold surface-chip-interactive cursor-pointer"
+        >
+          <i data-lucide="globe" class="w-4 h-4 text-cyan-token" aria-hidden="true"></i>
+          <span id="lang-toggle-label">EN</span>
+        </button>
+
         <button
           type="button"
           id="theme-toggle"
@@ -104,13 +125,13 @@
         >
           <span class="theme-show-when-dark items-center gap-1.5">
             <i data-lucide="sun" class="w-4 h-4 text-amber-token" aria-hidden="true"></i>
-            <span class="hidden sm:inline" aria-hidden="true">Claro</span>
-            <span class="visually-hidden">Cambiar a modo claro</span>
+            <span class="hidden sm:inline" aria-hidden="true" data-i18n="nav.themeLightShort">Claro</span>
+            <span class="visually-hidden" data-i18n="nav.themeLightAria">Cambiar a modo claro</span>
           </span>
           <span class="theme-show-when-light items-center gap-1.5">
             <i data-lucide="moon" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
-            <span class="hidden sm:inline" aria-hidden="true">Oscuro</span>
-            <span class="visually-hidden">Cambiar a modo oscuro</span>
+            <span class="hidden sm:inline" aria-hidden="true" data-i18n="nav.themeDarkShort">Oscuro</span>
+            <span class="visually-hidden" data-i18n="nav.themeDarkAria">Cambiar a modo oscuro</span>
           </span>
         </button>
 
@@ -142,31 +163,32 @@
     <nav
       id="mobile-menu"
       aria-label="Móvil"
+      data-i18n-aria="nav.mobileAria"
       class="hidden md:hidden mobile-menu-surface backdrop-blur-xl px-4 py-4"
     >
       <ul class="flex flex-col gap-1.5 text-sm font-medium">
         <li>
-          <a href="#sobre-mi" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors">
+          <a href="#sobre-mi" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors" data-i18n="nav.about">
             Sobre mí
           </a>
         </li>
         <li>
-          <a href="#proyectos" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors">
+          <a href="#proyectos" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors" data-i18n="nav.projects">
             Proyectos
           </a>
         </li>
         <li>
-          <a href="#trayectoria" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors">
+          <a href="#trayectoria" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors" data-i18n="nav.trajectory">
             Trayectoria
           </a>
         </li>
         <li>
-          <a href="#stack" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors">
+          <a href="#stack" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors" data-i18n="nav.stackFull">
             Stack Tecnológico
           </a>
         </li>
         <li>
-          <a href="#contacto" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors">
+          <a href="#contacto" data-nav-link class="block px-3.5 py-2.5 rounded-xl text-heading hover:text-[var(--accent-cyan-text)] transition-colors" data-i18n="nav.contact">
             Contacto
           </a>
         </li>
@@ -208,7 +230,7 @@
               style="background-color: var(--accent-cyan); box-shadow: 0 0 10px var(--accent-cyan);"
               aria-hidden="true"
             ></span>
-            <span class="font-mono-tech text-xs text-heading">
+            <span class="font-mono-tech text-xs text-heading" data-i18n="hero.status">
               Buenos Aires, Argentina · Data Science &amp; IA
             </span>
           </div>
@@ -230,7 +252,7 @@
           </p>
 
           <!-- Subtítulo Breve de Alto Impacto -->
-          <p class="mt-5 text-base sm:text-lg text-body leading-relaxed max-w-2xl">
+          <p class="mt-5 text-base sm:text-lg text-body leading-relaxed max-w-2xl" data-i18n="hero.subtitle">
             Transformo datos complejos y modelos de inteligencia artificial en sistemas funcionales,
             desde visión por computadora en drones hasta arquitecturas multi-agente y automatización.
           </p>
@@ -241,7 +263,7 @@
               href="#proyectos"
               class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl btn-primary-cta font-semibold text-sm sm:text-base"
             >
-              <span>Explorar Proyectos</span>
+              <span data-i18n="hero.ctaProjects">Explorar Proyectos</span>
               <i data-lucide="arrow-down-right" class="w-4 h-4" aria-hidden="true"></i>
             </a>
 
@@ -260,17 +282,23 @@
           <!-- Métricas compactas de escaneo rápido -->
           <dl class="mt-12 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 max-w-xl">
             <div class="glass-card rounded-xl px-4 py-3">
-              <dt class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token">Proyectos IA</dt>
+              <dt class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token" data-i18n="hero.metricProjectsLabel">
+                Proyectos IA
+              </dt>
               <dd class="font-display text-xl font-bold text-heading mt-0.5">
-                05 <span class="text-xs font-mono-tech font-normal text-cyan-token">sistemas</span>
+                05 <span class="text-xs font-mono-tech font-normal text-cyan-token" data-i18n="hero.metricProjectsUnit">sistemas</span>
               </dd>
             </div>
             <div class="glass-card rounded-xl px-4 py-3">
-              <dt class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token">Foco Técnico</dt>
+              <dt class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token" data-i18n="hero.metricFocusLabel">
+                Foco Técnico
+              </dt>
               <dd class="font-display text-xl font-bold text-heading mt-0.5">CV · LLMs</dd>
             </div>
             <div class="glass-card rounded-xl px-4 py-3 col-span-2 sm:col-span-1">
-              <dt class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token">Formación</dt>
+              <dt class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token" data-i18n="hero.metricEducationLabel">
+                Formación
+              </dt>
               <dd class="font-display text-xl font-bold text-heading mt-0.5">IFTS 11 · UniCABA</dd>
             </div>
           </dl>
@@ -297,10 +325,10 @@
     <section id="sobre-mi" class="py-20 md:py-28 bg-tech-grid relative">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="reveal mb-12">
-          <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token">
+          <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token" data-i18n="about.eyebrow">
             01 // Sobre mí
           </p>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2">
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2" data-i18n="about.title">
             Perfil técnico y perspectiva humana
           </h2>
         </div>
@@ -314,24 +342,24 @@
                 <div class="w-11 h-11 rounded-xl icon-box-cyan flex items-center justify-center">
                   <i data-lucide="graduation-cap" class="w-5 h-5" aria-hidden="true"></i>
                 </div>
-                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full badge-cyan">
+                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full badge-cyan" data-i18n="about.card1Badge">
                   Buenos Aires, AR
                 </span>
               </div>
-              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading">
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading" data-i18n="about.card1Title">
                 Perfil Técnico
               </h3>
-              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed" data-i18n-html="about.card1Body">
                 Graduado en Ciencia de Datos e IA (<strong class="text-heading font-semibold">IFTS N° 11</strong>) y cursando la
                 Licenciatura en Ciencia de Datos (<strong class="text-heading font-semibold">UniCABA</strong>). Ubicado en Buenos Aires, Argentina.
               </p>
             </div>
 
-            <ul class="mt-6 flex flex-wrap gap-2" role="list" aria-label="Hitos de formación">
-              <li class="px-3 py-1 rounded-lg surface-chip text-xs font-mono-tech text-cyan-token">
+            <ul class="mt-6 flex flex-wrap gap-2" role="list">
+              <li class="px-3 py-1 rounded-lg surface-chip text-xs font-mono-tech text-cyan-token" data-i18n="about.card1Tag1">
                 Técnico Superior en Data &amp; IA
               </li>
-              <li class="px-3 py-1 rounded-lg surface-chip text-xs font-mono-tech">
+              <li class="px-3 py-1 rounded-lg surface-chip text-xs font-mono-tech" data-i18n="about.card1Tag2">
                 Lic. Ciencia de Datos (En curso)
               </li>
             </ul>
@@ -344,14 +372,14 @@
                 <div class="w-11 h-11 rounded-xl icon-box-violet flex items-center justify-center">
                   <i data-lucide="brain-circuit" class="w-5 h-5" aria-hidden="true"></i>
                 </div>
-                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full badge-violet">
+                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full badge-violet" data-i18n="about.card2Badge">
                   AI Training
                 </span>
               </div>
-              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading">
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading" data-i18n="about.card2Title">
                 IA en Producción
               </h3>
-              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed" data-i18n-html="about.card2Body">
                 Experiencia actual en entrenamiento, evaluación y anotación de modelos de IA
                 (<strong class="text-heading font-semibold">Alignerr / DataAnnotation</strong>) y formación en
                 <em class="text-cyan-token not-italic font-medium" lang="en">Generative AI</em> (Google Cloud) y
@@ -359,14 +387,14 @@
               </p>
             </div>
 
-            <ul class="mt-6 flex flex-wrap gap-2" role="list" aria-label="Especialidades de IA">
-              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech text-violet-token">
+            <ul class="mt-6 flex flex-wrap gap-2" role="list">
+              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech text-violet-token" data-i18n="about.card2Tag1">
                 RLHF &amp; Eval
               </li>
-              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech">
+              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech" data-i18n="about.card2Tag2">
                 Google Cloud GenAI
               </li>
-              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech">
+              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech" data-i18n="about.card2Tag3">
                 Quantum
               </li>
             </ul>
@@ -379,28 +407,28 @@
                 <div class="w-11 h-11 rounded-xl icon-box-cyan flex items-center justify-center">
                   <i data-lucide="headset" class="w-5 h-5" aria-hidden="true"></i>
                 </div>
-                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full surface-chip">
+                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full surface-chip" data-i18n="about.card3Badge">
                   Enfoque Práctico
                 </span>
               </div>
-              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading">
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading" data-i18n="about.card3Title">
                 Resolución y Soporte
               </h3>
-              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed" data-i18n-html="about.card3Body">
                 Años de trayectoria en soporte técnico y gestión
                 (<strong class="text-heading font-semibold">Google Developers Group</strong>,
                 <strong class="text-heading font-semibold">Canon Argentina</strong>), lo que me da una visión práctica orientada al usuario final.
               </p>
             </div>
 
-            <ul class="mt-6 flex flex-wrap gap-2" role="list" aria-label="Experiencia previa">
-              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech text-cyan-token">
+            <ul class="mt-6 flex flex-wrap gap-2" role="list">
+              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech text-cyan-token" data-i18n="about.card3Tag1">
                 GDG
               </li>
-              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech">
+              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech" data-i18n="about.card3Tag2">
                 Canon Argentina
               </li>
-              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech">
+              <li class="px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech" data-i18n="about.card3Tag3">
                 User-First
               </li>
             </ul>
@@ -413,34 +441,34 @@
                 <div class="w-11 h-11 rounded-xl icon-box-violet flex items-center justify-center">
                   <i data-lucide="feather" class="w-5 h-5" aria-hidden="true"></i>
                 </div>
-                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full badge-violet">
+                <span class="font-mono-tech text-xs px-2.5 py-1 rounded-full badge-violet" data-i18n="about.card4Badge">
                   Lado Humano
                 </span>
               </div>
-              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading">
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-heading" data-i18n="about.card4Title">
                 Más allá del código
               </h3>
-              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-3 text-sm sm:text-base text-body leading-relaxed" data-i18n="about.card4Body">
                 Escritor de misterio y poesía, jugador de ajedrez y apasionado por la historia antigua y la criptografía.
               </p>
             </div>
 
-            <ul class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="list" aria-label="Intereses personales">
+            <ul class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="list">
               <li class="flex items-center gap-2 px-3 py-2 rounded-xl surface-chip text-xs font-medium text-heading">
                 <i data-lucide="book-open" class="w-3.5 h-3.5 text-violet-token shrink-0" aria-hidden="true"></i>
-                <span>Misterio</span>
+                <span data-i18n="about.card4Chip1">Misterio</span>
               </li>
               <li class="flex items-center gap-2 px-3 py-2 rounded-xl surface-chip text-xs font-medium text-heading">
                 <i data-lucide="crown" class="w-3.5 h-3.5 text-cyan-token shrink-0" aria-hidden="true"></i>
-                <span>Ajedrez</span>
+                <span data-i18n="about.card4Chip2">Ajedrez</span>
               </li>
               <li class="flex items-center gap-2 px-3 py-2 rounded-xl surface-chip text-xs font-medium text-heading">
                 <i data-lucide="landmark" class="w-3.5 h-3.5 text-violet-token shrink-0" aria-hidden="true"></i>
-                <span>Historia</span>
+                <span data-i18n="about.card4Chip3">Historia</span>
               </li>
               <li class="flex items-center gap-2 px-3 py-2 rounded-xl surface-chip text-xs font-medium text-heading">
                 <i data-lucide="key-round" class="w-3.5 h-3.5 text-cyan-token shrink-0" aria-hidden="true"></i>
-                <span>Criptografía</span>
+                <span data-i18n="about.card4Chip4">Criptografía</span>
               </li>
             </ul>
           </article>
@@ -455,10 +483,10 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
-            <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token">
+            <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token" data-i18n="projects.eyebrow">
               02 // Proyectos Destacados
             </p>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2">
+            <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2" data-i18n="projects.title">
               Sistemas de IA, Visión y Automatización
             </h2>
           </div>
@@ -468,6 +496,7 @@
             id="project-filters"
             role="group"
             aria-label="Filtrar proyectos por categoría"
+            data-i18n-aria="projects.filterGroupAria"
             class="flex flex-wrap gap-2"
           >
             <!-- Renderizado dinámicamente por js/app.js -->
@@ -490,10 +519,10 @@
     <section id="trayectoria" class="py-20 md:py-28 border-t border-section bg-tech-grid">
       <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="reveal mb-14">
-          <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token">
+          <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token" data-i18n="trajectory.eyebrow">
             03 // Trayectoria
           </p>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2">
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2" data-i18n="trajectory.title">
             Evolución académica y profesional
           </h2>
         </div>
@@ -507,18 +536,18 @@
             ></span>
             <div class="glass-card glass-card-interactive rounded-2xl p-6">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="font-mono-tech text-xs font-semibold text-cyan-token">
+                <span class="font-mono-tech text-xs font-semibold text-cyan-token" data-i18n="trajectory.m1Period">
                   2026 – Presente
                 </span>
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech badge-cyan">
                   <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-cyan);" aria-hidden="true"></span>
-                  En curso
+                  <span data-i18n="trajectory.m1Status">En curso</span>
                 </span>
               </div>
-              <h3 class="font-display text-lg sm:text-xl font-bold text-heading">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-heading" data-i18n="trajectory.m1Title">
                 Licenciatura en Ciencia de Datos (UniCABA) &amp; AI Training
               </h3>
-              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed" data-i18n="trajectory.m1Body">
                 Cursando el Ciclo de Complementación Curricular y trabajando en proyectos de entrenamiento de IA (Alignerr).
               </p>
             </div>
@@ -532,20 +561,20 @@
             ></span>
             <div class="glass-card glass-card-interactive rounded-2xl p-6">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="font-mono-tech text-xs font-semibold text-cyan-token">
+                <span class="font-mono-tech text-xs font-semibold text-cyan-token" data-i18n="trajectory.m2Period">
                   2024 – 2026
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech badge-emerald">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech badge-emerald" data-i18n="trajectory.m2Status">
                   Graduado
                 </span>
               </div>
-              <h3 class="font-display text-lg sm:text-xl font-bold text-heading">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-heading" data-i18n="trajectory.m2Title">
                 Tecnicatura Superior en Ciencia de Datos e IA (IFTS N° 11)
               </h3>
-              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed" data-i18n="trajectory.m2Body">
                 Graduado. Especialización en Python, SQL, Machine Learning, Computer Vision y Power BI.
               </p>
-              <ul class="mt-4 flex flex-wrap gap-1.5" role="list" aria-label="Áreas de especialización IFTS 11">
+              <ul class="mt-4 flex flex-wrap gap-1.5" role="list">
                 <li class="px-2.5 py-0.5 rounded-md text-xs font-mono-tech surface-chip">Python</li>
                 <li class="px-2.5 py-0.5 rounded-md text-xs font-mono-tech surface-chip">SQL</li>
                 <li class="px-2.5 py-0.5 rounded-md text-xs font-mono-tech surface-chip">Machine Learning</li>
@@ -563,17 +592,17 @@
             ></span>
             <div class="glass-card glass-card-interactive glass-card-violet rounded-2xl p-6">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="font-mono-tech text-xs font-semibold text-violet-token">
+                <span class="font-mono-tech text-xs font-semibold text-violet-token" data-i18n="trajectory.m3Period">
                   2018 – 2022
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech badge-violet">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech badge-violet" data-i18n="trajectory.m3Status">
                   Comunidad &amp; Web
                 </span>
               </div>
-              <h3 class="font-display text-lg sm:text-xl font-bold text-heading">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-heading" data-i18n="trajectory.m3Title">
                 Google Developers Group
               </h3>
-              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed" data-i18n="trajectory.m3Body">
                 Soporte técnico remoto y asistencia administrativa para usuarios de web, YouTube y Blogger.
               </p>
             </div>
@@ -587,17 +616,17 @@
             ></span>
             <div class="glass-card glass-card-interactive glass-card-violet rounded-2xl p-6">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="font-mono-tech text-xs font-semibold text-violet-token">
+                <span class="font-mono-tech text-xs font-semibold text-violet-token" data-i18n="trajectory.m4Period">
                   2014 – 2017
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech surface-chip">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono-tech surface-chip" data-i18n="trajectory.m4Status">
                   Operaciones &amp; Soporte
                 </span>
               </div>
-              <h3 class="font-display text-lg sm:text-xl font-bold text-heading">
+              <h3 class="font-display text-lg sm:text-xl font-bold text-heading" data-i18n="trajectory.m4Title">
                 Canon Argentina
               </h3>
-              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed">
+              <p class="mt-2 text-sm sm:text-base text-body leading-relaxed" data-i18n="trajectory.m4Body">
                 Asistencia administrativa, soporte al cliente y gestión de presupuestos.
               </p>
             </div>
@@ -612,10 +641,10 @@
     <section id="stack" class="py-20 md:py-28 border-t border-section">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="reveal mb-12">
-          <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token">
+          <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token" data-i18n="stack.eyebrow">
             04 // Stack Tecnológico
           </p>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2">
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2" data-i18n="stack.title">
             Herramientas agrupadas por dominio
           </h2>
         </div>
@@ -628,8 +657,8 @@
                 <i data-lucide="database" class="w-5 h-5" aria-hidden="true"></i>
               </div>
               <div>
-                <h3 class="font-display text-lg font-bold text-heading">Lenguajes &amp; Datos</h3>
-                <p class="font-mono-tech text-xs text-muted-token">Análisis, modelado y consultas</p>
+                <h3 class="font-display text-lg font-bold text-heading" data-i18n="stack.d1Title">Lenguajes &amp; Datos</h3>
+                <p class="font-mono-tech text-xs text-muted-token" data-i18n="stack.d1Subtitle">Análisis, modelado y consultas</p>
               </div>
             </div>
 
@@ -664,8 +693,8 @@
                 <i data-lucide="eye" class="w-5 h-5" aria-hidden="true"></i>
               </div>
               <div>
-                <h3 class="font-display text-lg font-bold text-heading">IA &amp; Computer Vision</h3>
-                <p class="font-mono-tech text-xs text-muted-token">Deep Learning, OCR y LLMs</p>
+                <h3 class="font-display text-lg font-bold text-heading" data-i18n="stack.d2Title">IA &amp; Computer Vision</h3>
+                <p class="font-mono-tech text-xs text-muted-token" data-i18n="stack.d2Subtitle">Deep Learning, OCR y LLMs</p>
               </div>
             </div>
 
@@ -708,8 +737,8 @@
                 <i data-lucide="workflow" class="w-5 h-5" aria-hidden="true"></i>
               </div>
               <div>
-                <h3 class="font-display text-lg font-bold text-heading">BI &amp; Automatización</h3>
-                <p class="font-mono-tech text-xs text-muted-token">Pipelines, contenedores y dashboards</p>
+                <h3 class="font-display text-lg font-bold text-heading" data-i18n="stack.d3Title">BI &amp; Automatización</h3>
+                <p class="font-mono-tech text-xs text-muted-token" data-i18n="stack.d3Subtitle">Pipelines, contenedores y dashboards</p>
               </div>
             </div>
 
@@ -755,13 +784,13 @@
           <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <!-- Columna Izquierda: CTA + Links Directos + Copiar Email -->
             <div class="lg:col-span-6">
-              <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token">
+              <p class="font-mono-tech text-xs uppercase tracking-[0.2em] text-cyan-token" data-i18n="contact.eyebrow">
                 05 // Contacto
               </p>
-              <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2">
+              <h2 class="font-display text-3xl sm:text-4xl font-bold text-heading mt-2" data-i18n="contact.title">
                 ¿Construimos algo inteligente juntos?
               </h2>
-              <p class="mt-4 text-sm sm:text-base text-body leading-relaxed max-w-lg">
+              <p class="mt-4 text-sm sm:text-base text-body leading-relaxed max-w-lg" data-i18n-html="contact.subtitle">
                 Disponible para colaborar en proyectos de <strong class="text-heading font-semibold">Data Science</strong>,
                 <strong class="text-heading font-semibold">Computer Vision</strong>, sistemas
                 <strong class="text-heading font-semibold">Multi-Agente con LLMs</strong> o automatización de flujos.
@@ -770,7 +799,9 @@
               <!-- Bloque de Email Rápido -->
               <div class="mt-7 p-4 rounded-2xl surface-panel flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="min-w-0">
-                  <p class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token">Email directo</p>
+                  <p class="font-mono-tech text-[11px] uppercase tracking-wider text-muted-token" data-i18n="contact.directEmailLabel">
+                    Email directo
+                  </p>
                   <p id="contact-email-display" class="font-mono-tech text-sm text-cyan-token truncate mt-0.5">
                     emilianorlando@gmail.com
                   </p>
@@ -781,11 +812,11 @@
                   class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl btn-primary-cta font-semibold text-sm cursor-pointer"
                 >
                   <i data-lucide="copy" class="w-4 h-4" aria-hidden="true"></i>
-                  <span data-copy-label>Copiar Email</span>
+                  <span data-copy-label data-i18n="contact.copyEmail">Copiar Email</span>
                 </button>
               </div>
 
-              <!-- Botones de Redes (GitHub + Espacio Listo para LinkedIn) -->
+              <!-- Botones de Redes (GitHub + LinkedIn) -->
               <div class="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <a
                   href="https://github.com/emilianorlando-collab"
@@ -812,7 +843,7 @@
                 novalidate
               >
                 <div>
-                  <label for="contact-name" class="block text-xs font-mono-tech uppercase tracking-wider text-body mb-1.5">
+                  <label for="contact-name" class="block text-xs font-mono-tech uppercase tracking-wider text-body mb-1.5" data-i18n="contact.formNameLabel">
                     Nombre
                   </label>
                   <input
@@ -822,12 +853,13 @@
                     autocomplete="name"
                     required
                     placeholder="Tu nombre o empresa"
+                    data-i18n-placeholder="contact.formNamePlaceholder"
                     class="w-full px-4 py-2.5 rounded-xl input-field text-sm"
                   >
                 </div>
 
                 <div>
-                  <label for="contact-email" class="block text-xs font-mono-tech uppercase tracking-wider text-body mb-1.5">
+                  <label for="contact-email" class="block text-xs font-mono-tech uppercase tracking-wider text-body mb-1.5" data-i18n="contact.formEmailLabel">
                     Email
                   </label>
                   <input
@@ -837,12 +869,13 @@
                     autocomplete="email"
                     required
                     placeholder="tu@email.com"
+                    data-i18n-placeholder="contact.formEmailPlaceholder"
                     class="w-full px-4 py-2.5 rounded-xl input-field text-sm"
                   >
                 </div>
 
                 <div>
-                  <label for="contact-message" class="block text-xs font-mono-tech uppercase tracking-wider text-body mb-1.5">
+                  <label for="contact-message" class="block text-xs font-mono-tech uppercase tracking-wider text-body mb-1.5" data-i18n="contact.formMessageLabel">
                     Mensaje
                   </label>
                   <textarea
@@ -851,6 +884,7 @@
                     rows="3"
                     required
                     placeholder="Cuéntame sobre tu proyecto, rol o idea de colaboración..."
+                    data-i18n-placeholder="contact.formMessagePlaceholder"
                     class="w-full px-4 py-2.5 rounded-xl input-field text-sm resize-y"
                   ></textarea>
                 </div>
@@ -860,7 +894,7 @@
                   class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl btn-gradient-cta font-semibold text-sm cursor-pointer"
                 >
                   <i data-lucide="send" class="w-4 h-4" aria-hidden="true"></i>
-                  <span>Preparar mensaje por correo</span>
+                  <span data-i18n="contact.formSubmit">Preparar mensaje por correo</span>
                 </button>
 
                 <div id="form-status" aria-live="polite"></div>
@@ -877,10 +911,10 @@
        ====================================================================== -->
   <footer class="surface-footer py-8">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-token">
-      <p>
+      <p data-i18n-html="footer.rights">
         © 2026 <span class="text-heading font-medium">Emiliano José Francisco Orlando</span>. Todos los derechos reservados.
       </p>
-      <p class="font-mono-tech text-muted-token">
+      <p class="font-mono-tech text-muted-token" data-i18n="footer.tagline">
         Data Science · Computer Vision · LLMs · Buenos Aires, AR
       </p>
     </div>
@@ -905,6 +939,7 @@
           id="modal-close-btn"
           autofocus
           aria-label="Cerrar detalle del proyecto"
+          data-i18n-aria="projects.modalCloseAria"
           class="absolute top-3.5 right-3.5 w-9 h-9 rounded-xl surface-chip-interactive flex items-center justify-center backdrop-blur-md cursor-pointer"
         >
           <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
@@ -921,19 +956,19 @@
           <p id="modal-subtitle" class="font-mono-tech text-xs text-cyan-token mt-1"></p>
         </div>
 
-        <ul id="modal-metrics" class="flex flex-wrap gap-2" role="list" aria-label="Métricas clave"></ul>
+        <ul id="modal-metrics" class="flex flex-wrap gap-2" role="list"></ul>
 
         <p id="modal-summary" class="text-sm sm:text-base text-body leading-relaxed"></p>
 
         <div>
-          <h2 class="font-mono-tech text-xs uppercase tracking-wider text-muted-token mb-3">
+          <h2 class="font-mono-tech text-xs uppercase tracking-wider text-muted-token mb-3" data-i18n="projects.modalHighlightsHeading">
             Arquitectura y puntos clave
           </h2>
           <ul id="modal-highlights" class="space-y-2.5" role="list"></ul>
         </div>
 
         <div>
-          <h2 class="font-mono-tech text-xs uppercase tracking-wider text-muted-token mb-2.5">
+          <h2 class="font-mono-tech text-xs uppercase tracking-wider text-muted-token mb-2.5" data-i18n="projects.modalStackHeading">
             Stack tecnológico
           </h2>
           <ul id="modal-stack" class="flex flex-wrap gap-2" role="list"></ul>
@@ -952,7 +987,7 @@
           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-primary-cta font-semibold text-sm"
         >
           <i data-lucide="github" class="w-4 h-4" aria-hidden="true"></i>
-          <span>Ver en GitHub</span>
+          <span data-i18n="projects.modalViewGithub">Ver en GitHub</span>
           <i data-lucide="external-link" class="w-3.5 h-3.5" aria-hidden="true"></i>
         </a>
 
@@ -960,6 +995,7 @@
           type="button"
           id="modal-footer-close"
           class="px-4 py-2.5 rounded-xl surface-chip-interactive text-sm font-medium cursor-pointer"
+          data-i18n="projects.modalCloseBtn"
         >
           Cerrar
         </button>
@@ -974,6 +1010,7 @@
     type="button"
     id="back-to-top"
     aria-label="Volver arriba"
+    data-i18n-aria="footer.backToTopAria"
     class="back-to-top fixed bottom-6 right-6 z-30 w-12 h-12 rounded-2xl glass-card glass-card-interactive text-cyan-token flex items-center justify-center shadow-lg cursor-pointer"
   >
     <i data-lucide="arrow-up" class="w-5 h-5" aria-hidden="true"></i>

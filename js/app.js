@@ -1,17 +1,20 @@
 /**
  * Lógica interactiva principal del portafolio de Emiliano José Francisco Orlando.
- * Módulos: tema claro/oscuro sincronizado con color-scheme, navegación sticky + menú móvil,
- * filtros de proyectos, modal nativo <dialog> con fallbacks cross-browser, animaciones
- * de entrada (Intersection Observer), botón "Volver arriba" y acciones de contacto.
+ * Módulos: selector de idioma ES/EN persistente, tema claro/oscuro sincronizado con
+ * color-scheme, navegación sticky + menú móvil, filtros de proyectos, modal nativo
+ * <dialog> con fallbacks cross-browser, animaciones de entrada (Intersection Observer),
+ * botón "Volver arriba" y acciones de contacto.
  */
 
 (() => {
   'use strict';
 
-  const { CONTACT_CONFIG, CATEGORIES, PROJECTS, getVisual } = window.PortfolioData;
+  const { CONTACT_CONFIG, I18N, CATEGORIES, PROJECTS, getVisual } = window.PortfolioData;
 
   const elements = {
     navbar: document.getElementById('navbar'),
+    langToggle: document.getElementById('lang-toggle'),
+    langToggleLabel: document.getElementById('lang-toggle-label'),
     themeToggle: document.getElementById('theme-toggle'),
     mobileToggle: document.getElementById('mobile-menu-toggle'),
     mobileMenu: document.getElementById('mobile-menu'),
@@ -44,12 +47,19 @@
     liveRegion: document.getElementById('live-announcer'),
   };
 
+  let currentLang = 'es';
   let activeCategory = 'todos';
+  let currentModalProjectId = null;
   let toastTimeout = null;
 
   /* ========================================================================
-     Utilidades: Escape HTML, Toast y Anunciador Accesible (aria-live)
+     Utilidades: i18n, Escape HTML, Toast y Anunciador Accesible (aria-live)
      ======================================================================== */
+
+  function t(path) {
+    const dict = I18N[currentLang] || I18N.es;
+    return path.split('.').reduce((acc, part) => (acc != null ? acc[part] : undefined), dict);
+  }
 
   function escapeHtml(value) {
     return String(value)
@@ -84,6 +94,112 @@
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
+  }
+
+  /* ========================================================================
+     Selector de Idioma (ES / EN) persistente y sincronizado entre pestañas
+     ======================================================================== */
+
+  function readStoredLang() {
+    try {
+      const value = window.localStorage.getItem('portfolio-lang');
+      return value === 'en' || value === 'es' ? value : 'es';
+    } catch {
+      return 'es';
+    }
+  }
+
+  function applyLanguage(lang, { announceChange = false } = {}) {
+    currentLang = lang === 'en' ? 'en' : 'es';
+    document.documentElement.lang = currentLang;
+
+    const metaTitle = t('meta.title');
+    if (metaTitle) document.title = metaTitle;
+
+    const descMeta = document.querySelector('meta[name="description"]');
+    const metaDesc = t('meta.description');
+    if (descMeta && metaDesc) descMeta.setAttribute('content', metaDesc);
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const val = t(el.getAttribute('data-i18n'));
+      if (typeof val === 'string') {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
+      const val = t(el.getAttribute('data-i18n-html'));
+      if (typeof val === 'string') {
+        el.innerHTML = val;
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const val = t(el.getAttribute('data-i18n-placeholder'));
+      if (typeof val === 'string') {
+        el.setAttribute('placeholder', val);
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const val = t(el.getAttribute('data-i18n-aria'));
+      if (typeof val === 'string') {
+        el.setAttribute('aria-label', val);
+      }
+    });
+
+    if (elements.langToggleLabel) {
+      elements.langToggleLabel.textContent = t('nav.langSwitchShort');
+    }
+    if (elements.langToggle) {
+      elements.langToggle.setAttribute('aria-label', t('nav.langSwitchAria'));
+    }
+
+    if (elements.mobileToggle) {
+      const isOpen = elements.mobileToggle.getAttribute('aria-expanded') === 'true';
+      elements.mobileToggle.setAttribute(
+        'aria-label',
+        isOpen ? t('nav.closeMenu') : t('nav.openMenu')
+      );
+    }
+
+    // Re-renderizar bloques dinámicos en el idioma activo
+    renderFilters();
+    renderProjects(false);
+    renderLinkedinSlot();
+
+    if (currentModalProjectId && elements.projectModal?.open) {
+      populateProjectModal(currentModalProjectId);
+    }
+
+    window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: currentLang } }));
+    refreshIcons();
+
+    if (announceChange) {
+      showToast(t('announcements.langChanged'));
+    }
+  }
+
+  function initLanguageToggle() {
+    currentLang = readStoredLang();
+
+    elements.langToggle?.addEventListener('click', () => {
+      const nextLang = currentLang === 'es' ? 'en' : 'es';
+      try {
+        window.localStorage.setItem('portfolio-lang', nextLang);
+      } catch {
+        // Si el almacenamiento está bloqueado, el cambio igual se aplica en la sesión
+      }
+      applyLanguage(nextLang, { announceChange: true });
+    });
+
+    window.addEventListener('storage', (event) => {
+      if (event.key !== 'portfolio-lang' && event.key !== null) return;
+      const nextLang = readStoredLang();
+      if (nextLang !== currentLang) {
+        applyLanguage(nextLang, { announceChange: false });
+      }
+    });
   }
 
   /* ========================================================================
@@ -144,16 +260,16 @@
       }
 
       applyScheme(nextStored ?? 'light dark');
-      announce(target === 'dark' ? 'Modo oscuro activado.' : 'Modo claro activado.');
+      announce(
+        target === 'dark' ? t('announcements.darkActivated') : t('announcements.lightActivated')
+      );
     });
 
-    // Sincronizar si el usuario cambia el tema desde otra pestaña
     window.addEventListener('storage', (event) => {
       if (event.key !== 'color-scheme' && event.key !== null) return;
       applyScheme(readStoredScheme() ?? 'light dark');
     });
 
-    // Actualizar barra del navegador y canvas si cambia el tema del sistema (sin borrar un override guardado)
     darkSchemeQuery.addEventListener('change', syncThemeChrome);
 
     syncThemeChrome();
@@ -208,25 +324,24 @@
      Modal de Proyecto (<dialog> nativo)
      ======================================================================== */
 
-  function openProjectModal(projectId) {
+  function populateProjectModal(projectId) {
     const project = PROJECTS.find((item) => item.id === projectId);
-    const dialog = elements.projectModal;
-    if (!project || !dialog) return;
+    if (!project) return false;
 
-    dialog.removeAttribute('data-closing');
-
+    const localized = project.i18n[currentLang] || project.i18n.es;
     const isViolet = project.accent === 'violet';
+
     elements.modalVisual.innerHTML = getVisual(project.visualType, 'modal');
-    elements.modalBadge.textContent = project.badge;
+    elements.modalBadge.textContent = localized.badge;
     elements.modalBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono-tech font-medium ${
       isViolet ? 'badge-violet' : 'badge-cyan'
     }`;
 
     elements.modalTitle.textContent = project.title;
-    elements.modalSubtitle.textContent = project.subtitle;
-    elements.modalSummary.textContent = project.summary;
+    elements.modalSubtitle.textContent = localized.subtitle;
+    elements.modalSummary.textContent = localized.summary;
 
-    elements.modalMetrics.innerHTML = project.metrics
+    elements.modalMetrics.innerHTML = localized.metrics
       .map(
         (metric) => `
         <li class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg surface-chip text-xs font-mono-tech text-heading">
@@ -238,7 +353,7 @@
       )
       .join('');
 
-    elements.modalHighlights.innerHTML = project.highlights
+    elements.modalHighlights.innerHTML = localized.highlights
       .map(
         (point) => `
         <li class="flex items-start gap-2.5 text-sm text-body leading-relaxed">
@@ -260,12 +375,24 @@
       .join('');
 
     elements.modalRepoLink.href = project.repoUrl;
-    elements.modalRepoLink.setAttribute('aria-label', `Ver repositorio en GitHub de ${project.title}`);
+    elements.modalRepoLink.setAttribute(
+      'aria-label',
+      `${t('projects.modalViewRepoAria')} ${project.title}`
+    );
     elements.modalRepoNote.textContent =
       project.repoUrl === CONTACT_CONFIG.githubUrl
-        ? 'Apunta al perfil de GitHub (configurable con la URL directa del repo en js/data.js).'
-        : 'Enlace directo al repositorio oficial en GitHub.';
+        ? t('projects.modalRepoProfileNote')
+        : t('projects.modalRepoDirectNote');
 
+    return true;
+  }
+
+  function openProjectModal(projectId) {
+    const dialog = elements.projectModal;
+    if (!dialog || !populateProjectModal(projectId)) return;
+
+    currentModalProjectId = projectId;
+    dialog.removeAttribute('data-closing');
     refreshIcons();
     dialog.showModal();
   }
@@ -292,6 +419,7 @@
     dialog.addEventListener('close', () => {
       dialog.returnValue = '';
       dialog.removeAttribute('data-closing');
+      currentModalProjectId = null;
     });
 
     if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -333,6 +461,7 @@
     elements.filterBar.innerHTML = CATEGORIES.map((cat) => {
       const count = getFilteredProjects(cat.id).length;
       const isActive = cat.id === activeCategory;
+      const label = cat.label[currentLang] || cat.label.es;
       return `
         <button
           type="button"
@@ -340,7 +469,7 @@
           data-filter="${escapeHtml(cat.id)}"
           aria-pressed="${isActive ? 'true' : 'false'}"
         >
-          <span>${escapeHtml(cat.label)}</span>
+          <span>${escapeHtml(label)}</span>
           <span class="font-mono-tech text-xs px-1.5 py-0.5 rounded-full ${
             isActive ? 'badge-cyan' : 'surface-chip text-muted-token'
           }">${count}</span>
@@ -355,6 +484,7 @@
 
     elements.projectGrid.innerHTML = filtered
       .map((project, index) => {
+        const localized = project.i18n[currentLang] || project.i18n.es;
         const isViolet = project.accent === 'violet';
         const cardAccentClass = isViolet ? 'glass-card-violet' : '';
         const badgeClass = isViolet ? 'badge-violet' : 'badge-cyan';
@@ -374,44 +504,41 @@
             style="animation-delay: ${index * 45}ms"
           >
             <div>
-              <!-- Encabezado visual técnico SVG -->
               <div class="relative h-28 surface-visual overflow-hidden">
                 ${getVisual(project.visualType, 'card')}
                 <span class="absolute top-3 left-3 inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-medium backdrop-blur-md ${badgeClass}">
-                  ${escapeHtml(project.badge)}
+                  ${escapeHtml(localized.badge)}
                 </span>
               </div>
 
-              <!-- Cuerpo conciso de alto impacto -->
               <div class="p-6">
                 <div class="mb-2">
                   <h3 class="font-display text-xl font-bold text-heading group-hover:text-[var(--accent-cyan-text)] transition-colors">
                     ${escapeHtml(project.title)}
                   </h3>
                   <p class="font-mono-tech text-xs text-muted-token mt-0.5">
-                    ${escapeHtml(project.subtitle)}
+                    ${escapeHtml(localized.subtitle)}
                   </p>
                 </div>
 
                 <p class="text-sm text-body leading-relaxed mt-3">
-                  ${escapeHtml(project.summary)}
+                  ${escapeHtml(localized.summary)}
                 </p>
 
-                <ul class="flex flex-wrap gap-1.5 mt-4" role="list" aria-label="Tecnologías de ${escapeHtml(project.title)}">
+                <ul class="flex flex-wrap gap-1.5 mt-4" role="list" aria-label="${escapeHtml(t('projects.techOf'))} ${escapeHtml(project.title)}">
                   ${stackHtml}
                 </ul>
               </div>
             </div>
 
-            <!-- Acciones claras sin enlaces duplicados -->
             <div class="px-6 pb-6 pt-3 flex items-center justify-between gap-3 border-t border-token mt-auto">
               <button
                 type="button"
                 data-open-project="${escapeHtml(project.id)}"
-                aria-label="Ver detalles de ${escapeHtml(project.title)}"
+                aria-label="${escapeHtml(t('projects.viewDetailsOf'))} ${escapeHtml(project.title)}"
                 class="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-token hover:opacity-80 transition-opacity cursor-pointer py-1"
               >
-                <span>Ver detalles</span>
+                <span>${escapeHtml(t('projects.viewDetails'))}</span>
                 <i data-lucide="arrow-up-right" class="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true"></i>
               </button>
 
@@ -423,7 +550,7 @@
               >
                 <i data-lucide="github" class="w-3.5 h-3.5" aria-hidden="true"></i>
                 <span>GitHub</span>
-                <span class="visually-hidden"> de ${escapeHtml(project.title)} (abre en pestaña nueva)</span>
+                <span class="visually-hidden"> ${escapeHtml(t('projects.githubOf'))} ${escapeHtml(project.title)} ${escapeHtml(t('projects.opensNewTab'))}</span>
               </a>
             </div>
           </article>
@@ -435,15 +562,15 @@
 
     if (shouldAnnounce) {
       const catObj = CATEGORIES.find((c) => c.id === activeCategory);
-      const label = catObj ? catObj.label : activeCategory;
-      announce(`Mostrando ${filtered.length} ${filtered.length === 1 ? 'proyecto' : 'proyectos'} en ${label}.`);
+      const label = catObj ? catObj.label[currentLang] || catObj.label.es : activeCategory;
+      const fmt = t('projects.showingCount');
+      if (typeof fmt === 'function') {
+        announce(fmt(filtered.length, label));
+      }
     }
   }
 
   function initProjectsSection() {
-    renderFilters();
-    renderProjects(false);
-
     elements.filterBar?.addEventListener('click', (event) => {
       const btn = event.target.closest('button[data-filter]');
       if (!btn) return;
@@ -524,7 +651,7 @@
       elements.mobileToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       elements.mobileToggle.setAttribute(
         'aria-label',
-        isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'
+        isOpen ? t('nav.closeMenu') : t('nav.openMenu')
       );
       const iconOpen = elements.mobileToggle.querySelector('[data-menu-open]');
       const iconClose = elements.mobileToggle.querySelector('[data-menu-close]');
@@ -601,6 +728,39 @@
     return ok;
   }
 
+  function renderLinkedinSlot() {
+    if (!elements.linkedinSlot) return;
+
+    if (CONTACT_CONFIG.linkedinUrl) {
+      elements.linkedinSlot.innerHTML = `
+        <a
+          href="${escapeHtml(CONTACT_CONFIG.linkedinUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl surface-chip-interactive font-medium text-sm"
+        >
+          <i data-lucide="linkedin" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
+          <span>LinkedIn</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5 text-muted-token" aria-hidden="true"></i>
+        </a>`;
+    } else {
+      elements.linkedinSlot.innerHTML = `
+        <button
+          type="button"
+          id="linkedin-placeholder-btn"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl surface-chip-interactive border-dashed font-medium text-sm cursor-pointer"
+        >
+          <i data-lucide="linkedin" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
+          <span>LinkedIn</span>
+          <span class="font-mono-tech text-[11px] px-1.5 py-0.5 rounded badge-violet">${escapeHtml(t('contact.linkedinReady'))}</span>
+        </button>`;
+
+      document.getElementById('linkedin-placeholder-btn')?.addEventListener('click', () => {
+        showToast(t('contact.linkedinToast'));
+      });
+    }
+  }
+
   function initContactSection() {
     if (elements.emailDisplay) {
       elements.emailDisplay.textContent = CONTACT_CONFIG.email;
@@ -611,48 +771,18 @@
         await copyText(CONTACT_CONFIG.email);
         const label = elements.copyEmailBtn.querySelector('[data-copy-label]');
         if (label) {
-          label.textContent = '¡Email copiado!';
+          label.textContent = t('contact.emailCopied');
           window.setTimeout(() => {
-            label.textContent = 'Copiar Email';
+            label.textContent = t('contact.copyEmail');
           }, 2200);
         }
-        showToast(`Email copiado: ${CONTACT_CONFIG.email}`);
+        const okToast = t('contact.emailCopiedToast');
+        showToast(typeof okToast === 'function' ? okToast(CONTACT_CONFIG.email) : CONTACT_CONFIG.email);
       } catch {
-        showToast(`No se pudo copiar automáticamente. Email: ${CONTACT_CONFIG.email}`);
+        const failToast = t('contact.emailCopyFailToast');
+        showToast(typeof failToast === 'function' ? failToast(CONTACT_CONFIG.email) : CONTACT_CONFIG.email);
       }
     });
-
-    if (elements.linkedinSlot) {
-      if (CONTACT_CONFIG.linkedinUrl) {
-        elements.linkedinSlot.innerHTML = `
-          <a
-            href="${escapeHtml(CONTACT_CONFIG.linkedinUrl)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl surface-chip-interactive font-medium text-sm"
-          >
-            <i data-lucide="linkedin" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
-            <span>LinkedIn</span>
-            <i data-lucide="external-link" class="w-3.5 h-3.5 text-muted-token" aria-hidden="true"></i>
-          </a>`;
-      } else {
-        elements.linkedinSlot.innerHTML = `
-          <button
-            type="button"
-            id="linkedin-placeholder-btn"
-            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-5 py-3 rounded-xl surface-chip-interactive border-dashed font-medium text-sm cursor-pointer"
-          >
-            <i data-lucide="linkedin" class="w-4 h-4 text-violet-token" aria-hidden="true"></i>
-            <span>LinkedIn</span>
-            <span class="font-mono-tech text-[11px] px-1.5 py-0.5 rounded badge-violet">Listo</span>
-          </button>`;
-
-        document.getElementById('linkedin-placeholder-btn')?.addEventListener('click', () => {
-          showToast('Espacio de LinkedIn listo: agrega tu URL en js/data.js (linkedinUrl).');
-        });
-      }
-      refreshIcons();
-    }
 
     elements.contactForm?.addEventListener('submit', (event) => {
       event.preventDefault();
@@ -667,15 +797,19 @@
             'mt-3 flex items-center gap-2 text-sm text-rose-500 bg-rose-500/10 border border-rose-500/35 rounded-xl px-3.5 py-2.5';
           elements.formStatus.innerHTML = `
             <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-            <span>Completa tu nombre, email y mensaje antes de enviar.</span>`;
+            <span>${escapeHtml(t('contact.formError'))}</span>`;
           refreshIcons();
         }
         return;
       }
 
-      const subject = encodeURIComponent(`Contacto desde portafolio — ${name}`);
+      const subjectFn = t('contact.mailtoSubject');
+      const bodyFn = t('contact.mailtoBody');
+      const subject = encodeURIComponent(
+        typeof subjectFn === 'function' ? subjectFn(name) : `Portfolio — ${name}`
+      );
       const body = encodeURIComponent(
-        `Hola Emiliano,\n\nSoy ${name} (${senderEmail}).\n\n${message}\n`
+        typeof bodyFn === 'function' ? bodyFn(name, senderEmail, message) : message
       );
       const mailtoUrl = `mailto:${CONTACT_CONFIG.email}?subject=${subject}&body=${body}`;
 
@@ -684,11 +818,11 @@
           'mt-3 flex items-center gap-2 text-sm badge-emerald rounded-xl px-3.5 py-2.5';
         elements.formStatus.innerHTML = `
           <i data-lucide="check-circle-2" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-          <span>Mensaje preparado. Se abrirá tu cliente de correo o puedes copiar el email directo.</span>`;
+          <span>${escapeHtml(t('contact.formSuccess'))}</span>`;
         refreshIcons();
       }
 
-      announce('Mensaje preparado para envío por correo electrónico.');
+      announce(t('contact.formAnnounce'));
       window.location.href = mailtoUrl;
       elements.contactForm.reset();
     });
@@ -699,7 +833,7 @@
      ======================================================================== */
 
   function bootstrap() {
-    refreshIcons();
+    initLanguageToggle();
     initThemeToggle();
     if (window.NeuralConstellation && elements.heroCanvas) {
       window.NeuralConstellation.init(elements.heroCanvas, elements.motionToggle);
@@ -709,6 +843,7 @@
     initScrollReveals();
     initNavigationAndScroll();
     initContactSection();
+    applyLanguage(currentLang, { announceChange: false });
   }
 
   if (document.readyState === 'loading') {

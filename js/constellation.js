@@ -249,11 +249,16 @@ window.NeuralConstellation = (() => {
 
     function updateToggleLabel() {
       if (!toggleBtn) return;
+      const lang = document.documentElement.lang === 'en' ? 'en' : 'es';
+      const dict = window.PortfolioData?.I18N?.[lang]?.hero;
+      const pauseLabel = dict?.pauseBg || 'Pausar fondo';
+      const resumeLabel = dict?.resumeBg || 'Reanudar fondo';
+
       const labelEl = toggleBtn.querySelector('[data-motion-label]');
       const pauseIcon = toggleBtn.querySelector('[data-icon-pause]');
       const playIcon = toggleBtn.querySelector('[data-icon-play]');
       if (labelEl) {
-        labelEl.textContent = isUserPaused ? 'Reanudar fondo' : 'Pausar fondo';
+        labelEl.textContent = isUserPaused ? resumeLabel : pauseLabel;
       }
       if (pauseIcon && playIcon) {
         pauseIcon.classList.toggle('hidden', isUserPaused);
@@ -338,10 +343,11 @@ window.NeuralConstellation = (() => {
       });
     }
 
-    // Redibujar inmediatamente cuando cambie el esquema de color (manual o del sistema)
+    // Redibujar inmediatamente cuando cambie el esquema de color o el idioma
     const handleSchemeUpdate = () => drawFrame(false);
     darkSchemeQuery.addEventListener('change', handleSchemeUpdate);
     window.addEventListener('themechange', handleSchemeUpdate);
+    window.addEventListener('langchange', updateToggleLabel);
 
     let resizeTimer = null;
     window.addEventListener(

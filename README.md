@@ -10,6 +10,7 @@ Sitio web personal y portafolio interactivo de **Emiliano José Francisco Orland
 
 - **Hero interactiva en Canvas HTML5 (60fps):** constelación neuronal de partículas conectadas que reacciona suavemente al cursor, se pausa fuera de pantalla/pestaña y cuenta con botón accesible para pausar o reanudar.
 - **Modo Oscuro y Modo Claro:** selector persistente en la barra superior basado en `color-scheme` y `light-dark()`, sincronizado con la preferencia del sistema operativo y entre pestañas.
+- **Bilingüe Español / Inglés (ES / EN):** cambio instantáneo de idioma desde la barra de navegación con persistencia en `localStorage`, sincronización entre pestañas y traducción completa de secciones, proyectos, modal y formulario.
 - **Sobre Mí en Bento Grid:** cuatro tarjetas visuales concisas (*Perfil Técnico*, *IA en Producción*, *Resolución y Soporte* y *Más allá del código*).
 - **Galería de Proyectos con Filtros y Modal Nativo:** filtrado por categoría (*Todos*, *Computer Vision*, *IA & Agentes*, *Automatización*) y vista detallada en `<dialog>` nativo con *light-dismiss* y contención de scroll.
 - **Trayectoria y Stack Tecnológico:** línea de tiempo vertical luminosa y herramientas agrupadas por dominio con Devicons y Lucide Icons.
