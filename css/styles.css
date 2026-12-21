@@ -1,0 +1,467 @@
+/* ==========================================================================
+   Emiliano José Francisco Orlando — Portfolio Stylesheet
+   Estética: Dark Mode futurista (#0B0F19), Cian Eléctrico (#38BDF8),
+             Violeta Sutil (#818CF8), Glassmorphism y accesibilidad moderna.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg-deep: #0B0F19;
+  --bg-surface: rgba(15, 23, 42, 0.62);
+  --bg-surface-strong: rgba(15, 23, 42, 0.85);
+  --border-subtle: rgba(148, 163, 184, 0.16);
+  --border-accent: rgba(56, 189, 248, 0.38);
+  --accent-cyan: #38BDF8;
+  --accent-violet: #818CF8;
+  --text-primary: #F8FAFC;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+}
+
+/* Smooth scroll solo cuando el usuario no prefiere movimiento reducido */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+html,
+body {
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+
+/* Compensación de anclas para navbar sticky */
+section[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* ==========================================================================
+   Accesibilidad: Skip Link, Visually Hidden y Focus Visible
+   ========================================================================== */
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link:focus-visible {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background-color: var(--accent-cyan);
+  color: var(--bg-deep);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35);
+}
+
+:where(a:any-link, button, input, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+/* Tamaño táctil mínimo en punteros gruesos */
+@media (pointer: coarse) {
+  button,
+  a {
+    min-block-size: 40px;
+  }
+}
+
+/* ==========================================================================
+   Superficies Glassmorphism & Ambient Glows
+   ========================================================================== */
+
+.glass-nav {
+  background: rgba(11, 15, 25, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-nav.is-scrolled {
+  background: rgba(11, 15, 25, 0.88);
+  border-bottom-color: rgba(56, 189, 248, 0.22);
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55);
+}
+
+.glass-card {
+  position: relative;
+  background: linear-gradient(
+    145deg,
+    rgba(17, 25, 44, 0.72) 0%,
+    rgba(11, 15, 25, 0.78) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border-subtle);
+  box-shadow:
+    0 8px 32px rgba(2, 6, 23, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.glass-card-interactive:hover {
+  border-color: var(--border-accent);
+  box-shadow:
+    0 18px 42px rgba(2, 6, 23, 0.6),
+    0 0 24px rgba(56, 189, 248, 0.12),
+    inset 0 1px 0 rgba(56, 189, 248, 0.14);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glass-card-interactive:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.glass-card-violet:hover {
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow:
+    0 18px 42px rgba(2, 6, 23, 0.6),
+    0 0 24px rgba(129, 140, 248, 0.14),
+    inset 0 1px 0 rgba(129, 140, 248, 0.16);
+}
+
+/* Fondo de cuadrícula técnica sutil */
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Texto con gradiente de acento */
+.text-gradient {
+  background: linear-gradient(120deg, #F8FAFC 15%, #38BDF8 58%, #818CF8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Enlace de navegación activo */
+.nav-link {
+  position: relative;
+  color: var(--text-secondary);
+  transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link[aria-current="location"] {
+  color: var(--accent-cyan);
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.35rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+
+.nav-link[aria-current="location"]::after,
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   Filtros de Proyectos
+   ========================================================================== */
+
+.filter-btn {
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.6);
+  color: var(--text-secondary);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-btn:hover {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--text-primary);
+}
+
+.filter-btn[aria-pressed="true"] {
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+  border-color: var(--accent-cyan);
+  color: var(--text-primary);
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.18);
+}
+
+/* ==========================================================================
+   Línea de Tiempo Vertical Luminosa
+   ========================================================================== */
+
+.timeline-track {
+  position: relative;
+}
+
+.timeline-track::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 1.125rem;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    var(--accent-cyan) 0%,
+    var(--accent-violet) 55%,
+    rgba(148, 163, 184, 0.18) 100%
+  );
+}
+
+@media (min-width: 768px) {
+  .timeline-track::before {
+    left: 1.375rem;
+  }
+}
+
+.timeline-node {
+  box-shadow: 0 0 0 4px rgba(11, 15, 25, 0.95), 0 0 18px rgba(56, 189, 248, 0.55);
+}
+
+.timeline-node-violet {
+  box-shadow: 0 0 0 4px rgba(11, 15, 25, 0.95), 0 0 16px rgba(129, 140, 248, 0.5);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.75;
+    }
+    70% {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(2.1);
+      opacity: 0;
+    }
+  }
+
+  .timeline-pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: var(--accent-cyan);
+    animation: pulse-ring 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+  }
+}
+
+/* ==========================================================================
+   Animaciones de Entrada al Scroll (Intersection Observer)
+   Solo se ocultan inicialmente si JS activó .js-reveal-ready y el usuario
+   no solicitó prefers-reduced-motion: reduce.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal-ready .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .js-reveal-ready .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .js-reveal-ready .reveal-delay-1 { transition-delay: 80ms; }
+  .js-reveal-ready .reveal-delay-2 { transition-delay: 160ms; }
+  .js-reveal-ready .reveal-delay-3 { transition-delay: 240ms; }
+  .js-reveal-ready .reveal-delay-4 { transition-delay: 320ms; }
+}
+
+/* ==========================================================================
+   Native Modal <dialog> — Top-Layer Animation & Scroll Containment
+   Basado en modern-web-guidance: dialog, light-dismiss-a-dialog,
+   prevent-page-scroll-under-modal-dialog y animate-to-from-top-layer.
+   ========================================================================== */
+
+dialog.project-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 1.25rem;
+  background: linear-gradient(
+    160deg,
+    rgba(15, 23, 42, 0.96) 0%,
+    rgba(11, 15, 25, 0.98) 100%
+  );
+  color: var(--text-primary);
+  width: min(92vw, 44rem);
+  max-height: min(88dvh, 46rem);
+  box-shadow:
+    0 28px 80px rgba(2, 6, 23, 0.85),
+    0 0 40px rgba(56, 189, 248, 0.14);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.project-dialog {
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+dialog.project-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.project-dialog::backdrop {
+  background-color: rgba(2, 6, 23, 0);
+  backdrop-filter: blur(0px);
+  -webkit-backdrop-filter: blur(0px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+/* Estado abierto (y soporte de salida diferida data-closing para Safari/Firefox) */
+:is(dialog.project-dialog[open]):where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0) scale(1);
+
+    @starting-style {
+      transform: translateY(14px) scale(0.96);
+    }
+  }
+
+  &::backdrop {
+    background-color: rgba(2, 6, 23, 0.76);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+
+    @starting-style {
+      background-color: rgba(2, 6, 23, 0);
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.project-dialog,
+  dialog.project-dialog::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+/* ==========================================================================
+   Botón Flotante "Volver arriba" (Back to Top)
+   ========================================================================== */
+
+.back-to-top {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease, border-color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .back-to-top {
+    transform: translateY(12px);
+  }
+}
+
+.back-to-top.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Toast de Notificación
+   ========================================================================== */
+
+.toast-banner {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast-banner {
+    transform: translateY(12px);
+  }
+}
+
+.toast-banner.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Forced Colors Mode (Alto Contraste en Windows)
+   ========================================================================== */
+
+@media (forced-colors: active) {
+  .glass-card,
+  .glass-nav,
+  dialog.project-dialog,
+  .filter-btn {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .filter-btn[aria-pressed="true"] {
+    border: 2px solid Highlight;
+  }
+
+  .text-gradient {
+    background: none;
+    color: CanvasText;
+  }
+}
