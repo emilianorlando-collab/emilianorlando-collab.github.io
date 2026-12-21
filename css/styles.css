@@ -84,7 +84,11 @@
   --svg-accent-cyan: #0284C7;
   --svg-accent-violet: #4F46E5;
 
-  @media (prefers-color-scheme: dark) {
+  accent-color: var(--accent-cyan);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
     --bg-page: #0B0F19;
     --bg-footer: #080B13;
     --bg-elevated: rgba(15, 23, 42, 0.85);
@@ -160,17 +164,20 @@
     --svg-accent-cyan: #38BDF8;
     --svg-accent-violet: #818CF8;
   }
+}
 
-  /* Reflejar override manual del <meta name="color-scheme"> en CSS */
-  &:has(> head > meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
-  }
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
+/* Reflejar override manual del <meta name="color-scheme"> en CSS */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
 
-  /* Tokens adaptativos automáticos con light-dark() */
-  @supports (color: light-dark(white, black)) {
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+/* Tokens adaptativos automáticos con light-dark() */
+@supports (color: light-dark(white, black)) {
+  :root {
     --bg-page: light-dark(#F4F7FB, #0B0F19);
     --bg-footer: light-dark(#EBF0F7, #080B13);
     --bg-elevated: light-dark(rgba(255, 255, 255, 0.86), rgba(15, 23, 42, 0.85));
@@ -246,8 +253,6 @@
     --svg-accent-cyan: light-dark(#0284C7, #38BDF8);
     --svg-accent-violet: light-dark(#4F46E5, #818CF8);
   }
-
-  accent-color: var(--accent-cyan);
 }
 
 /* Smooth scroll solo cuando el usuario no prefiere movimiento reducido */
