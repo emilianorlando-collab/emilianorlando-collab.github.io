@@ -25,8 +25,8 @@ Sitio web personal y portafolio interactivo de **Emiliano José Francisco Orland
 | **Cowtrack** | Computer Vision & Drones | Python, OpenCV, Roboflow |
 | **AutoNews** | Automatización con IA | n8n, JavaScript, Gemini API, Gmail API, Docker |
 | **Dorabella Cipher AI** | Sistema Multi-Agente | Python, Google GenAI (Gemini 2.5 Flash), Multi-Agent Systems |
-| **Golden Ratio & Fibonacci Detector** | Computer Vision | Python, OpenCV |
-| **OCR Invoice Parser Benchmark** | Computer Vision & OCR | Python, EasyOCR, PyTesseract, OpenCV |
+| [**Golden Ratio & Fibonacci Detector**](https://github.com/emilianorlando-collab/golden-ratio-fibonacci-detector) | Computer Vision | Python, OpenCV |
+| [**OCR Invoice Parser Benchmark**](https://github.com/emilianorlando-collab/ocr-invoice-parser-benchmark) | Computer Vision & OCR | Python, EasyOCR, PyTesseract, OpenCV |
 
 ---
 

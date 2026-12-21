@@ -464,7 +464,7 @@ window.PortfolioData = (() => {
       accent: 'cyan',
       categories: ['computer-vision'],
       stack: ['Python', 'OpenCV'],
-      repoUrl: GITHUB_PROFILE,
+      repoUrl: 'https://github.com/emilianorlando-collab/golden-ratio-fibonacci-detector',
       visualType: 'fibonacci',
       i18n: {
         es: {
@@ -499,7 +499,7 @@ window.PortfolioData = (() => {
       accent: 'cyan',
       categories: ['computer-vision', 'automatizacion'],
       stack: ['Python', 'EasyOCR', 'PyTesseract', 'OpenCV'],
-      repoUrl: GITHUB_PROFILE,
+      repoUrl: 'https://github.com/emilianorlando-collab/ocr-invoice-parser-benchmark',
       visualType: 'ocr-scan',
       i18n: {
         es: {
